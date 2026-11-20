@@ -37,13 +37,18 @@ dice qué.
 | Windows nativo | Nada | **No validado** |
 | WSL | Nada | Sin comprobar: puede plantearse como entorno POSIX alternativo, pero no está soportado |
 
-1. Crea la carpeta del proyecto nuevo, entra en ella y copia la plantilla con
-   `git archive`: trae exactamente lo versionado en el último commit, sin `.git`, sin
-   `mejoras/` ni archivos locales, y con los permisos de ejecución de los hooks.
+### En un proyecto nuevo
+
+1. **Crea la carpeta del proyecto, vacía, y entra en ella.**
+2. **Copia la plantilla.** Desde la carpeta del proyecto, con `git archive`: trae exactamente lo
+   versionado en el último commit, sin `.git`, sin `mejoras/` ni archivos locales, y con los
+   permisos de ejecución de los hooks. Antes, verifica que no quede nada en la carpeta (`ls -A`
+   no muestra nada): en macOS, Finder suele crear un `.DS_Store` oculto; bórralo, o la guarda
+   del bloque se detendrá.
 
    ```sh
+   { [ -z "$(ls -A)" ] || { echo "La carpeta no está vacía: no sigas." >&2; false; }; } &&
    origen=$(git -C /ruta/a/agente-software rev-parse HEAD) &&
-   mkdir mi-proyecto && cd mi-proyecto &&
    git -C /ruta/a/agente-software archive "$origen" | tar -x &&
    git init &&
    printf '%s\n' "$origen" > .git/plantilla-origen &&
@@ -52,87 +57,82 @@ dice qué.
    sh scripts/check_docs.sh      # debe terminar en verde
    ```
 
-   El bloque es una sola orden encadenada: si `mkdir` falla porque la carpeta ya existe, o falla
-   el `cd`, no se extrae, no se inicializa git ni se añade nada. El commit de la plantilla se lee una
-   sola vez (`origen`): lo extraído y lo que se registra en `.git/plantilla-origen` son el mismo,
-   aunque la plantilla avance mientras tanto. La protección depende de conservar
-   la cadena completa de `&&`: si quitas uno de ellos o cambias `mkdir` por `mkdir -p`, se pierde.
-
-   Si lo extrajiste donde no era, **detente**: no hagas commit ni borres nada. Mira dónde estás
-   (`pwd`, `ls -A`) y compara con el commit que se extrajo; esto no modifica la carpeta. La
-   comparación solo vale contra un origen registrado (`.git/plantilla-origen`) o demostrado (el SHA
-   que anotaste al extraer; ponlo en la primera línea). Sin esa evidencia el origen es
-   **desconocido**: el bloque se detiene sin comparar, y el `HEAD` actual de la plantilla no lo
-   sustituye, porque puede no ser lo que se extrajo.
-
-   ```sh
-   origen=$(cat .git/plantilla-origen 2>/dev/null)   # o: origen=<SHA demostrado>
-   if [ -n "$origen" ] &&
-      [ "$(git -C /ruta/a/agente-software rev-parse --verify --quiet "$origen^{commit}")" = "$origen" ]
-   then
-     control=$(mktemp -d) &&
-     git -C /ruta/a/agente-software archive "$origen" | tar -x -C "$control" &&
-     diff -rq -x .git . "$control"
-   else
-     echo "Origen desconocido: no hay un SHA completo registrado o demostrado. No compares; sigue el caso «si dudas»." >&2
-   fi
-   ```
-
-   - **Carpeta nueva:** la creó el `mkdir` de este paso, `git init` dijo «Initialized empty…» y
-     `diff` no lista nada. Solo tiene lo de la plantilla: sal y bórrala entera
-     (`cd .. && rm -rf mi-proyecto`).
-   - **Carpeta que ya existía, o si dudas:** no hay limpieza automática segura. Que `diff` no liste
-     un archivo no prueba que sea de la plantilla: la extracción sobrescribe sin avisar un archivo
-     tuyo con el mismo nombre. Y quitar `core.hooksPath` o hacer `git reset` no devuelve la
-     configuración ni el stage que tenías. En su lugar:
-     1. Conserva el estado actual fuera de la carpeta antes de tocar nada, en un destino nuevo
-        (`mktemp -d` nunca reutiliza uno existente), e incluye `.git`:
-
-        ```sh
-        respaldo=$(mktemp -d "$(cd .. && pwd)/tras-la-extraccion.XXXXXX") &&
-        tar -cf "$respaldo/estado.tar" . &&
-        tar -tf "$respaldo/estado.tar" > /dev/null &&
-        echo "respaldo: $respaldo/estado.tar"
-        ```
-
-        Si no imprime la ruta del respaldo, no sigas.
-     2. Busca una base verificable de cómo estaba: el último commit, si ya era un repositorio
-        (`git status --short`, `git show HEAD:<ruta>`), o una copia tuya de antes de extraer
-        (`diff -rq -x .git <copia-de-antes> .`).
-     3. Con esa base, separa lo que añadió la extracción (está en la plantilla y no en la base), lo
-        que sobrescribió (está en las dos y cambió) y lo que no se puede saber (la base no lo
-        cubre). Lo que `diff` lista como «Only in .…» no vino de la plantilla: no se toca.
-        Recupera archivo por archivo, nunca borrando carpetas enteras.
-     4. Lo sobrescrito solo vuelve si la base lo contiene. Un archivo homónimo sin commit ni
-        respaldo, el valor anterior de `core.hooksPath` y lo que tenías en el stage no se pueden
-        reconstruir sin una copia de antes de la extracción.
-2. El agente ejecuta primero el **Bootstrap (paso 0)**: verifica que git esté
-   configurado, que los hooks estén activos (`git config core.hooksPath .githooks`),
-   que `.env*` esté ignorado (sin excepciones: todo proyecto, grande o pequeño, sigue el
-   mismo método). El remoto no es condición del arranque: se exige, con su CI, cuando el
-   repositorio se comparte o el producto se despliega en remoto (`docs/convenciones.md` §Git). Se hace un
-   commit **al cierre de cada fase y de cada incremento** (no solo en la ejecución).
-3. **Deja primero tus entradas en `contexto/`.** Es la **única carpeta de entrada**:
-   documentos (antecedentes, specs, notas), datos de entrada y de salida, notebooks y
-   resultados previos van todos a su raíz, **sin clasificarlos** —el agente los tipifica
-   al ingerir—. Es **obligatoria**: necesita al menos un archivo para arrancar —si no
-   tienes documentos, escribe un brief breve (guía: `docs/plantilla-requerimiento.md`)—,
-   porque el encuadre se **deriva de las entradas**, no de lo que alcances a teclear en
-   frío. Todo sistema tiene **entradas y salidas** (archivos, tablas, APIs, pantallas,
-   artefactos): deja muestras reales de cada una, o el acceso para obtenerlas; si el
-   insumo vive detrás de un servicio o una base de datos, el agente te pedirá
-   **conexión/credenciales** para muestrear datos reales antes de suponer.
+   Es una sola orden encadenada: si la carpeta no está vacía, no se extrae, no se inicializa git
+   ni se añade nada. El commit de la plantilla se lee una sola vez (`origen`): lo extraído y lo que
+   se registra en `.git/plantilla-origen` son el mismo, aunque la plantilla avance mientras tanto.
+   La protección depende de conservar la cadena completa de `&&`. Si algo salió mal, mira
+   «Si lo extrajiste donde no era», al final de esta sección.
+3. **Deja tus entradas en `contexto/`.** Es la **única carpeta de entrada** y es
+   **obligatoria** (al menos un archivo): documentos, datos de entrada y de salida, notebooks y
+   resultados previos van a su raíz, **sin clasificarlos**; el agente los tipifica. Si no tienes
+   documentos, escribe un brief breve (guía: `docs/plantilla-requerimiento.md`). Deja muestras
+   reales de cada entrada y salida del sistema, o el acceso para obtenerlas; si viven detrás de un
+   servicio o una base de datos, el agente te pedirá **conexión/credenciales** antes de suponer.
 4. **Arranca el agente.** Ábrelo en la carpeta del proyecto y escríbele:
 
    ```text
    arranca con docs/arranque.md
    ```
 
-   Ese guion **empieza ingiriendo tus entradas**: inventaría lo que hay, te pregunta si está completo, te propone a
-   dónde va cada cosa (gate) y arma un borrador de `docs/encuadre.md`. Recién después
-   viene el encuadre, que es **revisar y completar** ese borrador —no llenarlo desde
-   cero—, seguido del diseño y la validación. Hay un gate en cada actividad, **antes de
-   programar**.
+   Ejecuta `docs/arranque.md`: primero el **Bootstrap** (git configurado, hooks activos, `.env*`
+   ignorado; el remoto se exige solo cuando el repositorio se comparte o se despliega en remoto,
+   `docs/convenciones.md` §Git). Después **ingiere tus entradas**: inventaría lo que hay, te
+   propone a dónde va cada cosa y arma un borrador de `docs/encuadre.md`, que tú revisas y
+   completas. Siguen el diseño y la validación, con un gate en cada actividad y un commit al
+   cierre de cada fase, **antes de programar**.
+
+<details>
+<summary><strong>Si lo extrajiste donde no era</strong></summary>
+
+**Detente**: no hagas commit ni borres nada. Mira dónde estás (`pwd`, `ls -A`) y compara con el
+commit que se extrajo; esto no modifica la carpeta. La comparación solo vale contra un origen
+registrado (`.git/plantilla-origen`) o demostrado (el SHA que anotaste al extraer; ponlo en la
+primera línea). Sin esa evidencia el origen es **desconocido**: el bloque se detiene sin comparar, y
+el `HEAD` actual de la plantilla no lo sustituye, porque puede no ser lo que se extrajo.
+
+```sh
+origen=$(cat .git/plantilla-origen 2>/dev/null)   # o: origen=<SHA demostrado>
+if [ -n "$origen" ] &&
+   [ "$(git -C /ruta/a/agente-software rev-parse --verify --quiet "$origen^{commit}")" = "$origen" ]
+then
+  control=$(mktemp -d) &&
+  git -C /ruta/a/agente-software archive "$origen" | tar -x -C "$control" &&
+  diff -rq -x .git . "$control"
+else
+  echo "Origen desconocido: no hay un SHA completo registrado o demostrado. No compares; sigue el caso «si dudas»." >&2
+fi
+```
+
+- **Carpeta que estaba vacía:** la guarda pasó, `git init` dijo «Initialized empty…» y `diff` no
+  lista nada. Solo tiene lo de la plantilla: sal y vacíala o bórrala entera.
+- **Carpeta que ya tenía algo (porque se quitó la guarda), o si dudas:** no hay limpieza
+  automática segura. Que `diff` no liste un archivo no prueba que sea de la plantilla: la
+  extracción sobrescribe sin avisar un archivo tuyo con el mismo nombre. Y quitar
+  `core.hooksPath` o hacer `git reset` no devuelve la configuración ni el stage que tenías. En su
+  lugar:
+  1. Conserva el estado actual fuera de la carpeta antes de tocar nada, en un destino nuevo
+     (`mktemp -d` nunca reutiliza uno existente), e incluye `.git`:
+
+     ```sh
+     respaldo=$(mktemp -d "$(cd .. && pwd)/tras-la-extraccion.XXXXXX") &&
+     tar -cf "$respaldo/estado.tar" . &&
+     tar -tf "$respaldo/estado.tar" > /dev/null &&
+     echo "respaldo: $respaldo/estado.tar"
+     ```
+
+     Si no imprime la ruta del respaldo, no sigas.
+  2. Busca una base verificable de cómo estaba: el último commit, si ya era un repositorio
+     (`git status --short`, `git show HEAD:<ruta>`), o una copia tuya de antes de extraer
+     (`diff -rq -x .git <copia-de-antes> .`).
+  3. Con esa base, separa lo que añadió la extracción (está en la plantilla y no en la base), lo
+     que sobrescribió (está en las dos y cambió) y lo que no se puede saber (la base no lo
+     cubre). Lo que `diff` lista como «Only in .…» no vino de la plantilla: no se toca.
+     Recupera archivo por archivo, nunca borrando carpetas enteras.
+  4. Lo sobrescrito solo vuelve si la base lo contiene. Un archivo homónimo sin commit ni
+     respaldo, el valor anterior de `core.hooksPath` y lo que tenías en el stage no se pueden
+     reconstruir sin una copia de antes de la extracción.
+
+</details>
 
 ### En un proyecto que ya existe y funciona
 
@@ -239,7 +239,7 @@ protección de datos y autorización explícita, con su propia pasada de juez
 (`.claude/skills/desplegando-a-produccion/SKILL.md`).
 
 **Un ciclo completo, de ejemplo:** en la copia de la plantilla desde la que se instala (la
-`/ruta/a/agente-software` del paso 1 de «Cómo usarla»), `ejemplo/README.md` lo explica y
+`/ruta/a/agente-software` del paso 2 de «En un proyecto nuevo»), `ejemplo/README.md` lo explica y
 `sh ejemplo/generar.sh <carpeta-nueva>` genera un proyecto pequeño que recorre las cinco fases con los
 hooks reales, un hito incluido. Sus recibos son sintéticos: enseña el procedimiento, no demuestra
 revisiones. No viaja a los proyectos (`.gitattributes`), así que dentro de un proyecto esa ruta no
@@ -663,7 +663,7 @@ comprueban aparte, porque no corren solos.
 
 | Si cambia… | Evidencia | Se reutiliza mientras… |
 |---|---|---|
-| La receta de instalación o de recuperación (§Cómo usarla) | Sus bloques ejecutados literalmente, tal como están en el README, en carpetas desechables: el caso positivo y los negativos (carpeta existente, padre inexistente; recuperación con y sin origen registrado) | el bloque ejecutado sea idéntico byte a byte al comprobado |
+| La receta de instalación o de recuperación (§Cómo usarla) | Sus bloques ejecutados literalmente, tal como están en el README, en carpetas desechables: el caso positivo y los negativos (carpeta no vacía; recuperación con y sin origen registrado) | el bloque ejecutado sea idéntico byte a byte al comprobado |
 | Lo que usa el ejemplo (`ejemplo/`, la receta, hooks, scripts y los documentos que escribe) | `sh ejemplo/generar.sh <carpeta-nueva>` desde una copia limpia: termina en «Listo», con replay, doctor y parser de recibos en verde | ninguno de esos insumos haya cambiado |
 | Los archivos distribuidos o sus exclusiones (`.gitattributes`, rutas nuevas o retiradas) | La lista de `git archive <base> \| tar -t` frente a la del candidato: cada ruta que entra o sale es intencionada | no cambien `.gitattributes` ni las rutas versionadas |
 | La identificación de la entrega, las instrucciones o una migración | Su fila en `CHANGELOG.md`, con su efecto y qué hacer, cotejada con los archivos que toca el commit. Si cambia cómo se registra el origen, la receta, `docs/convenciones.md` §Git y el ejemplo dicen lo mismo | no se reutiliza: cada entrega con efecto lleva su fila |

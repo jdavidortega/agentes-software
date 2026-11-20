@@ -122,7 +122,7 @@ open(p,"w",encoding="utf-8").write(s)' "$i" "$4" || return 1
   estado F3 "$i" "gate del incremento $i" "gate de $i: aprobar el incremento (simulado en el ejemplo)"
 }
 
-paso "Instalación (README §Cómo usarla, paso 1)"
+paso "Instalación (README §Cómo usarla, «En un proyecto nuevo», pasos 1 y 2)"
 mkdir "$DEST" || falla "no pude crear $DEST"
 cd "$DEST" || falla "no pude entrar en $DEST"
 # Antes de escribir nada: estamos en la carpeta recién creada, y está vacía.

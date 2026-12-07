@@ -67,7 +67,10 @@ allowed-tools: Read, Grep, Glob, Bash
    para dar la garantía por buena—.
 4. **Copia la mutación a la fila del hallazgo** en `docs/trazabilidad.md`, en la celda de
    resolución. Cuesta una línea y convierte tu convicción privada en un artefacto que otro
-   re-ejecuta sin conocer tu sesión.
+   re-ejecuta sin conocer tu sesión. **Anota al lado con qué suite corrió:** `suite: completa`,
+   `suite: <selector>` si se acotó con `--suite`, o `suite: <selector> → completa` si hubo que
+   ampliarla. Sin ese dato no se puede medir cuánto se acotan las pruebas al cambio
+   (`docs/objetivos-del-metodo.md`, O3).
 
 ## Protocolo del aserto falsable (antes de publicar una comprobación)
 

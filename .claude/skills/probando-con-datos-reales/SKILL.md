@@ -152,6 +152,10 @@ description: "Estrategia de pruebas del proyecto: el camino principal siempre en
 2. **Por incremento:** escribe primero el test de flujo del criterio que cubre;
    añade las demás en el nivel donde reside su garantía; verifica que cada test falla si rompes
    el comportamiento (el sabotaje previsto, una vez) y anota el resultado observado.
+   **Anota el motivo de cada alta de pruebas** en la línea de bitácora del incremento o de la
+   corrección, con el conteo por motivo: `Pruebas: +N (construcción a · hallazgo de incremento b ·
+   hallazgo de hito c · mutación del revisor d)`. Sin ese dato no se puede saber por qué crece la
+   suite (`docs/objetivos-del-metodo.md`, O2). Es un registro: no cambia qué pruebas se exigen.
 3. **Fase 4:** corre la suite completa + verificación e2e con insumos y binarios
    reales + mutation testing sobre el camino crítico; entrega el reporte al juez.
 

@@ -781,6 +781,7 @@ de `.claude/agents/`: son la referencia de qué debe hacer cada rol en tu adapta
 │   ├── revisiones.log       recibos de revisión (una línea estructurada por pasada; append-only)
 │   ├── revisiones/          evidencia conservada de una revisión (una carpeta por recibo; se crea al usarla)
 │   ├── plantilla-requerimiento.md   cómo escribir un requerimiento (inicial y de reentrada)
+│   ├── objetivos-del-metodo.md   qué optimiza el método, sus indicadores de cierre y los límites de su rigurosidad
 │   └── MEMORIA.md           lecciones del proyecto
 ├── contexto/            única carpeta de entrada (obligatoria): documentos, datos y
 │   └── exploracion/         artefactos sin clasificar; exploracion/ es trabajo del agente

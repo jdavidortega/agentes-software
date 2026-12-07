@@ -244,6 +244,8 @@ archivo a crear uno nuevo, pero no contamines los archivos base (`encuadre.md`,
 `convenciones.md`, `AGENTS.md`…) con exceso de detalle. Si un contenido los infla,
 un archivo nuevo es lo correcto: propónlo con explicación y pide autorización.
 
+Qué optimiza el método y dónde limita su rigurosidad: `docs/objetivos-del-metodo.md`.
+
 ## 5. Registro de decisiones
 
 Toda decisión con más de una opción razonable se documenta en

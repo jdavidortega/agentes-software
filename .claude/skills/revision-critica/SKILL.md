@@ -64,6 +64,11 @@ el incremento y el rango del diff:
    instancia de una **familia** (la misma omisión en otros estados, campos, dependencias o
    rutas), dilo («familia: …») y nombra las instancias que viste; si la familia ya aparece en
    `docs/trazabilidad.md`, es una corrección incompleta, no un hallazgo nuevo aislado.
+   **En la primera pasada sobre un alcance, busca la familia entera antes de reportar:** recorre
+   en el cambio las demás ramas, bordes y rutas de esa misma garantía y repórtalas juntas, no una
+   por pasada. En modalidad experimentos, aplica además una mutación propia por cada rama nueva
+   del cambio, hasta cinco por pasada (tope inicial, sin dato que lo respalde). Esto se suma a la
+   mutación que el autor no nombró de cada remediación (`AGENTS.md` §2); no la sustituye.
 5. **Brecha frente a incumplimiento.** Una mutación que sobrevive contra lo que el incremento
    **prometió** (su línea del plan y su plan de pruebas) es bloqueante. Fuera de esa promesa es
    una brecha: el `C#` queda `cubierto` y su Nota dice qué sobrevive, su destino (`I<k>` o hito)

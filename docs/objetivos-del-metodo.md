@@ -21,10 +21,11 @@ se acota. El método se mide en cada cierre y se ajusta, como mucho, en una cosa
 | O5 | Que el costo sea proporcional al cambio | Tokens de salida de las líneas de consumo del incremento con propósito `ejecución`, frente a líneas cambiadas del producto (sin pruebas ni `docs/`); la lectura de caché al lado, sin sumarla | Por incremento; uno sin líneas de producto se reporta aparte | `docs/MEMORIA.md` §Consumo y `git diff --stat` |
 | O5b | Que el contexto se pueda retomar, también con otro modelo | Una reentrada desde `docs/estado.md` recupera decisiones, pendientes y siguiente paso sin releer la conversación (sí / no) | Por reentrada | Comprobación al abrir sesión |
 | O6 | Que la persona entienda qué decide | Gates cuya primera respuesta es una decisión y no una petición de aclaración | Gates del ciclo | Conversación; se anota a mano en el cierre |
+| O7 | Que el rastro sea proporcional al trabajo | Porcentaje de las líneas commiteadas del ciclo que son rastro (`docs/` y `README.md`, sin los archivos que trae la plantilla), al lado de los de producto y pruebas | Un valor por ciclo; sin umbral hasta tener dos ciclos comparables | `git log --numstat` del ciclo |
 
 ## Cómo se usa en el cierre
 
-- La retrospectiva de la Fase 5 reporta O3, O4 y O5; los demás, cuando haya dato.
+- La retrospectiva de la Fase 5 reporta O3, O4, O5 y O7; los demás, cuando haya dato.
 - Si un indicador no se puede calcular como está definido, se anota **«sin dato»** y qué
   registro falta. Un sustituto solo va en la nota, marcado como tal, y no se compara entre
   ciclos. Ningún «sin dato» bloquea el cierre.

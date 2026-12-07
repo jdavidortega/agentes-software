@@ -89,7 +89,9 @@ unset SUITE_ENVUELTO
 ## Redacción
 
 Aplica a todo lo que el agente redacta (documentos y chat): frases directas y en voz
-activa, sin relleno ni adornos; una sigla se define la primera vez que aparece; los
+activa, sin relleno ni adornos; una sigla, un término técnico del stack o del dominio y un nombre
+interno (variable, componente, archivo) que la persona no ha usado se explican en palabras llanas la
+primera vez que aparecen, o no se usan; los
 documentos de cara a terceros (README, ADRs, `encuadre.md`) se escriben para un lector
 **externo al proyecto**. Concreto > elegante.
 
@@ -131,6 +133,10 @@ desplegar conservan la suya. Nada de "ya terminé, ¿seguimos?".
 cuando aclara la diferencia: «Recomiendo mantener esta rama hasta probar la facturación: el
 cálculo ya pasa, pero aún no comprobamos que la factura use el importe correcto» dice más que
 «pendiente validación de integración».
+Vale también fuera de los gates: cada pregunta a la persona va al final del mensaje, en su propio
+bloque, y se entiende sin leer el resto (qué se decide, qué pasa con cada opción, qué recomiendas).
+Varias preguntas van numeradas y cada una completa; una decisión que tomas por defecto «salvo que
+me digas lo contrario» también va en ese bloque, no en medio del mensaje.
 
 **Concreto también en los IDs.** `C3 «exportar-excel»`, `I5 «motor-indicadores»` o
 `R-I3.1` sirven para **referenciar entre documentos** y compactar contexto; **no** son

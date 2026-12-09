@@ -45,10 +45,14 @@ allowed-tools: Read, Grep, Glob, Bash
      "after":  "if True:"}]
    ```
 3. **Lee el veredicto y el código de salida.** `DIES` es lo que buscas. `SURVIVES` es un
-   hallazgo: la garantía no existe y hay que escribir la prueba que falta. Si acotaste con
-   `--suite` (las pruebas del archivo mutado y las de los módulos que lo consumen), un `SURVIVES` no
-   es hallazgo hasta repetir esa mutación con la suite completa: la acotada puede dejar fuera la
-   prueba que la mata. Un `DIES` acotado vale. `ANCHOR LOST`
+   hallazgo: la garantía no existe y hay que escribir la prueba que falta. **Si la suite completa
+   tarda más de unos 10 s, acota con `--suite`:** el mismo comando de pruebas de la completa, con
+   sus filtros y su entorno, limitado a los archivos de prueba que importan el archivo mutado o los
+   módulos que lo consumen. Con la suite acotada, solo un `DIES` vale; todo otro veredicto
+   (`SURVIVES`, `UNVERIFIED`, `INVALID`, `TIMEOUT`) se repite con la completa antes de contarlo,
+   porque la acotada puede dejar fuera la prueba que mata o la que se rompe. Queda un caso abierto:
+   un `DIES` acotado cuya completa habría dado `INVALID` (el mutante rompe un import que solo
+   prueban archivos fuera del selector). `ANCHOR LOST`
    (el texto `before` ya no está), `MISSING` (el archivo no existe) y `ESCAPES` (la ruta sale
    de la copia, p. ej. un enlace simbólico) son mutaciones **no aplicadas**; `INVALID` (el
    mutante no compila o no importa: la suite se puso roja **por la razón equivocada**, no

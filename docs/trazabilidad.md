@@ -79,13 +79,15 @@ decisión/proceso/ausencia, lo cierra quien lo levantó o la persona en el gate.
 `verificado` NUNCA se marca a mano (AGENTS.md §2, .claude/skills/verificando-por-sabotaje/).
 Incluye los de seguridad (`R-S#.n`) y los del juez de conjunto (`R-F4.n`, columna
 Incr. = `F4`): misma tabla, mismo ciclo. En los de seguridad, la columna Criterio
-lleva el `C#` que protege o la categoría OWASP/CWE. Las
+lleva el `C#` que protege o la categoría OWASP/CWE. La Descripción empieza por el tipo
+del hallazgo (`[comportamiento]`: el sistema hace algo mal; `[garantía]`: falta la prueba o el
+control que lo protege; `[método]`: incumple el método): es el dato del objetivo O4. Las
 sugerencias no se rastrean aquí: van como aviso al gate (las acogidas → backlog de
 plan.md). -->
 
 | Hallazgo | Alias | Incr. | Criterio | Descripción | Estado | Resuelto (AAAA-MM-DD HH:MM UTC · commit) |
 |----------|-------|-------|----------|-------------|--------|------------------------------------------|
-| R-I_._ | «…» | I_ | C_ | _…_ | abierto | — |
+| R-I_._ | «…» | I_ | C_ | [_tipo_] _…_ | abierto | — |
 
 ## Histórico (compactado)
 

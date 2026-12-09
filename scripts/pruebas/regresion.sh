@@ -1245,6 +1245,10 @@ copia f3 ce2; python3 -I -c 'import sys; p=sys.argv[1]; s=open(p).read(); i=s.in
 espera falla "sin la sección «## Criterios» desde F2: check_docs falla (no es «nada que comparar»)" "docs/estado.md no tiene la sección «## Criterios»" -- doc "$D"
 copia f3 ce3; trazabilidad "$D" '| C1 | C1 suma  de C1 | I1 | pendiente | |' "" ""
 espera pasa "control: alias con espacios internos y con el texto de su identificador (extracción por posición)" "" -- doc "$D"
+copia f3 ce4; sed -i.bak '/Próximo paso:/d' "$D/docs/estado.md" && rm -f "$D/docs/estado.md.bak"
+espera falla "estado.md sin la línea «Próximo paso:» (reentrada, O5b): check_docs falla" "docs/estado.md no tiene la línea «Próximo paso:»" -- doc "$D"
+copia f3 ce5; sed -i.bak 's/^## Pendiente[[:space:]]*$/## Lo que queda/' "$D/docs/estado.md" && rm -f "$D/docs/estado.md.bak"
+espera falla "estado.md sin la sección «## Pendiente» (reentrada, O5b): check_docs falla" "docs/estado.md no tiene la sección «## Pendiente»" -- doc "$D"
 copia f3 cd5; rm "$D/scripts/suite.py"
 espera falla "sin scripts/suite.py: check_docs falla" "falta scripts/suite.py" -- doc "$D"
 # El cuerpo real nunca se ejecuta: deja un testigo si corriera.

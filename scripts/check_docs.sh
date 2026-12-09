@@ -526,6 +526,12 @@ if has docs/estado.md && [ "$INICIADO" -eq 1 ]; then
         || err "docs/estado.md: $c está en la tabla de criterios pero no está en la cobertura de trazabilidad.md"
     done
   fi
+  # Reentrada (O5b, docs/objetivos-del-metodo.md): el punto de reentrada conserva su siguiente paso
+  # y su sección de pendientes. Se comprueba la estructura; el contenido no es mecanizable.
+  grep -q 'Próximo paso:' docs/estado.md \
+    || err "docs/estado.md no tiene la línea «Próximo paso:»: sin ella la reentrada no sabe por dónde seguir (AGENTS.md §0)"
+  grep -q '^## Pendiente[ \t]*$' docs/estado.md \
+    || err "docs/estado.md no tiene la sección «## Pendiente»: lo que no queda escrito al parar se pierde (AGENTS.md §0)"
 fi
 
 # --- 1c) Requisitos retirados (con «# contrato-retirada: 1»; docs/arranque.md §Reentrada) ----------------

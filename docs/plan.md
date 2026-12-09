@@ -54,6 +54,10 @@ Selección y redundancia: .claude/skills/probando-con-datos-reales/SKILL.md regl
 
 <!-- Una línea por avance o ajuste. Lo que cambió respecto al plan y por qué.
 Las decisiones con alternativas van a docs/decisiones.md; aquí queda el rastro.
+Dos líneas son el dato de los objetivos del método (docs/objetivos-del-metodo.md) y la
+compactación las conserva tal cual: `primera entrega ejecutable: <commit>` (O1), cuando la
+persona puede ejecutar algo por primera vez, y `gate <fase o incremento>: decisión` o
+`gate <…>: aclaración` (O6), según la primera respuesta de la persona al gate.
 La línea del incremento se escribe ANTES de pedir la revisión y termina con el resultado de
 la revisión del README (`README: actualizado | revisado, sin cambios | desfase previo
 pendiente`, con su motivo; docs/definicion-de-hecho.md): este archivo forma parte

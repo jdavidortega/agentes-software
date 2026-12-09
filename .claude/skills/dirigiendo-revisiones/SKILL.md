@@ -80,7 +80,8 @@ allowed-tools: Read, Grep, Glob, Bash
    (en experimentos también, porque su destino no está en `<D>`). Es inocuo si llega a
    ejecutarse: solo crea un archivo vacío que el principal busca y borra (paso 6).
 5. Pídele el reporte con el **formato exacto** y dentro del **presupuesto**: Veredicto ·
-   Bloqueantes (ID, criterio, una frase, fila lista) · Sugerencias (máx. 5, una línea
+   Bloqueantes (ID, criterio, una frase, fila lista con la Descripción empezando por su tipo:
+   `[comportamiento]`, `[garantía]` o `[método]`) · Sugerencias (máx. 5, una línea
    cada una) · Preguntas · Cobertura y limitaciones (seguridad) · Obstáculos («ninguno»
    si no hubo) · **Recibo** (la línea para `docs/revisiones.log`, con la huella que él
    mismo calculó con `sh scripts/huella.sh`, y `modalidad=`, `filtro=` y `aislamiento=`: la
